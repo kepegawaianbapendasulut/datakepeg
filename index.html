@@ -980,7 +980,7 @@ body.dark-mode .tag-periode {
                   <li class="nav-item"><a class="nav-link sub-link" onclick="showSection('st-bolmutim')">UPTD Bolmutim</a></li>
                   <li class="nav-item"><a class="nav-link sub-link" onclick="showSection('st-kotabolsel')">UPTD Kota-Bolsel</a></li>
                   <li class="nav-item"><a class="nav-link sub-link" onclick="showSection('st-sts')">UPTD STS</a></li>
-                  <li class="nav-item"><a class="nav-link sub-link" onclick="showSection('cetak-st')">Cetak ST</a></li>
+                  <li class="nav-item"><a class="nav-link sub-link" onclick="showSection('format-st')">Format ST</a></li>
                 </ul>
               </div>
             </li>
@@ -1500,10 +1500,8 @@ body.dark-mode .tag-periode {
                   <div class="row">
                     <div class="col-md-6 mb-3">
                     <label class="form-label small fw-bold">Kota Pengajuan</label>
-                    <select class="form-select mb-2" id="ctk_kota_pilih" onchange="pilihKotaPengajuan()">
-                        <option value="">-- Pilih kota (sesuai unor pemohon) --</option>
-                    </select>
-                    <input type="text" class="form-control" id="ctk_kota" required placeholder="Kota pengajuan (bisa diketik atau diubah)">
+                    <input type="text" class="form-control" id="ctk_kota" list="daftarKotaCuti" required placeholder="Ketik kota pengajuan" autocomplete="off">
+                    <datalist id="daftarKotaCuti"></datalist>
                     </div>                    <div class="col-md-6 mb-3"><label class="form-label small fw-bold">Tanggal Pengajuan</label><input type="date" class="form-control" id="ctk_tglSurat" required></div>
                     <div class="col-md-6 mb-3"><label class="form-label small fw-bold">NIP muuuu</label><input type="text" class="form-control" id="ctk_nipPegawai" list="listDataNIP" required placeholder="Pilih / Ketik NIP" onchange="autoFillCuti('pegawai')"></div>
                     <div class="col-md-6 mb-3"><label class="form-label small fw-bold">Nama muuuu</label><input type="text" class="form-control" id="ctk_namaPegawai" list="listDataNama" required placeholder="Pilih / Ketik Nama" onchange="cariNipDariNama('ctk_namaPegawai', 'ctk_nipPegawai'); autoFillCuti('pegawai');"></div>
@@ -1751,13 +1749,70 @@ body.dark-mode .tag-periode {
           </div>
         </div>
 
-        <!-- BAGIAN CETAK ST (generator surat tugas; format menyusul) -->
-        <div id="parent-cetak-st" style="display: none;">
-          <h3 class="fw-bold mb-4" style="color: var(--blue-900);">Cetak ST</h3>
-          <div class="card shadow-sm border-0"><div class="card-body text-center py-5">
-            <i class="bi bi-printer" style="font-size: 3rem; color: var(--svt-serenity-dark);"></i>
-            <h5 class="fw-bold mt-3">Generator Surat Tugas</h5>
-            <p class="text-muted mb-0">Fitur ini sedang disiapkan. Formulir pengisian dan hasil cetak PDF akan tersedia setelah format surat tugas ditetapkan.</p>
+        <!-- BAGIAN FORMAT ST (generator ST dan SPPD) -->
+        <div id="parent-format-st" style="display: none;">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+            <h3 class="fw-bold mb-0" style="color: var(--blue-900);">Format ST</h3>
+            <div class="btn-group" role="group" aria-label="Jenis dokumen">
+              <button type="button" class="btn btn-primary" id="fmtBtnST" onclick="setModeFormat('st')">ST</button>
+              <button type="button" class="btn btn-outline-primary" id="fmtBtnSPPD" onclick="setModeFormat('sppd')">SPPD</button>
+            </div>
+          </div>
+          <div class="card shadow-sm border-0"><div class="card-body bg-light">
+            <p class="text-muted small"><em>Isi formulir lalu cetak di kertas HVS A4. Pada jendela cetak, pilih "Simpan sebagai PDF" bila ingin berkas PDF. Untuk SPPD, aktifkan cetak dua sisi (balik pada sisi panjang) agar depan dan belakang berada pada satu lembar.</em></p>
+            <form id="formFormatSt" onsubmit="return false;">
+              <datalist id="fmtListNama"></datalist>
+              <h6 class="fw-bold text-primary border-bottom pb-2 mb-3" id="fmtJudul">Isian Surat Tugas</h6>
+              <div class="row">
+                <div class="col-md-6 mb-3" data-mode="semua"><label class="form-label small fw-bold">Unit Organisasi</label><select class="form-select" id="fmt_unor"></select><div class="form-text">Bapenda (KP) memakai format ST halaman 1; unit lain memakai format halaman 2.</div></div>
+                <div class="col-md-6 mb-3" data-mode="semua"><label class="form-label small fw-bold">Nama unit pada surat</label><input type="text" class="form-control" id="fmt_label"></div>
+                <div class="col-md-4 mb-3" data-mode="st"><label class="form-label small fw-bold">Nomor Surat (094/ ... - BAPENDA)</label><input type="text" class="form-control" id="fmt_nomor" placeholder="Kosongkan bila ditulis tangan"></div>
+                <div class="col-md-8 mb-3" data-mode="st" data-tipe="kp"><label class="form-label small fw-bold">Sub Kegiatan</label><input type="text" class="form-control" id="fmt_subkeg"></div>
+                <div class="col-md-5 mb-3" data-mode="st" data-tipe="uptd"><label class="form-label small fw-bold">Nomor Surat Kepala UPTD</label><input type="text" class="form-control" id="fmt_nomorK"></div>
+                <div class="col-md-3 mb-3" data-mode="st" data-tipe="uptd"><label class="form-label small fw-bold">Tanggal Surat Kepala UPTD</label><input type="date" class="form-control" id="fmt_tglK"></div>
+              </div>
+              <h6 class="fw-bold text-primary border-bottom pb-2 mt-2 mb-3">Anggota</h6>
+              <div id="fmtAnggota"></div>
+              <button type="button" class="btn btn-sm btn-outline-primary fw-bold shadow-sm mb-4" onclick="tambahAnggotaFormat()"><i class="bi bi-plus-lg me-1"></i>Tambah Anggota</button>
+              <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">Kegiatan</h6>
+              <div class="row">
+                <div class="col-md-12 mb-3" data-mode="semua"><label class="form-label small fw-bold">Maksud dan Tujuan</label><textarea class="form-control" id="fmt_maksud" rows="3"></textarea></div>
+                <div class="col-md-3 mb-3" data-mode="semua"><label class="form-label small fw-bold">Tanggal Mulai / Berangkat</label><input type="date" class="form-control" id="fmt_mulai"></div>
+                <div class="col-md-3 mb-3" data-mode="semua"><label class="form-label small fw-bold">Tanggal Selesai / Kembali</label><input type="date" class="form-control" id="fmt_selesai"></div>
+                <div class="col-md-2 mb-3" data-mode="semua"><label class="form-label small fw-bold">Lamanya (hari)</label><input type="number" min="1" class="form-control" id="fmt_lama"></div>
+                <div class="col-md-4 mb-3" data-mode="st"><label class="form-label small fw-bold">Tanggal pelaksanaan (teks di surat)</label><input type="text" class="form-control" id="fmt_tglteks"></div>
+                <div class="col-md-6 mb-3" data-mode="semua"><label class="form-label small fw-bold">Kota / Kabupaten tujuan</label><input type="text" class="form-control" id="fmt_kota"></div>
+                <div class="col-md-3 mb-3" data-mode="semua"><label class="form-label small fw-bold">Tahun Anggaran</label><input type="number" class="form-control" id="fmt_ta"></div>
+                <div class="col-md-3 mb-3" data-mode="st"><label class="form-label small fw-bold">Bulan pengajuan</label><select class="form-select" id="fmt_blnPeng"></select></div>
+                <div class="col-md-3 mb-3" data-mode="st"><label class="form-label small fw-bold">Tahun pengajuan</label><input type="number" class="form-control" id="fmt_thnPeng"></div>
+              </div>
+              <div data-mode="sppd">
+                <h6 class="fw-bold text-primary border-bottom pb-2 mt-2 mb-3">Perjalanan Dinas</h6>
+                <div class="row">
+                  <div class="col-md-3 mb-3"><label class="form-label small fw-bold">Nomor SPPD awal</label><input type="number" class="form-control" id="fmt_nosppd"><div class="form-text">Anggota berikutnya otomatis +1.</div></div>
+                  <div class="col-md-3 mb-3"><label class="form-label small fw-bold">Lembar ke</label><select class="form-select" id="fmt_lembar"><option value="I">I</option><option value="II">II</option><option value="III">III</option><option value="IV">IV</option><option value="SEMUA">Semua (I sampai IV)</option></select></div>
+                  <div class="col-md-6 mb-3"><label class="form-label small fw-bold">Instansi pelaksana</label><input type="text" class="form-control" id="fmt_instansi"></div>
+                  <div class="col-md-3 mb-3"><label class="form-label small fw-bold">Tingkat biaya perjalanan dinas</label><input type="text" class="form-control" id="fmt_tingkat"></div>
+                  <div class="col-md-5 mb-3"><label class="form-label small fw-bold">Moda transportasi</label><input type="text" class="form-control" id="fmt_moda"></div>
+                  <div class="col-md-4 mb-3"><label class="form-label small fw-bold">Tempat berangkat</label><input type="text" class="form-control" id="fmt_berangkat"></div>
+                  <div class="col-md-3 mb-3"><label class="form-label small fw-bold">Nomor DPA/DPPA</label><input type="text" class="form-control" id="fmt_nodpa"></div>
+                  <div class="col-md-5 mb-3"><label class="form-label small fw-bold">Nama kegiatan</label><input type="text" class="form-control" id="fmt_kegiatan"></div>
+                  <div class="col-md-4 mb-3"><label class="form-label small fw-bold">Kode rekening</label><input type="text" class="form-control" id="fmt_rekening"></div>
+                  <div class="col-md-4 mb-3"><label class="form-label small fw-bold">SPPD dikeluarkan di</label><input type="text" class="form-control" id="fmt_kotaSppd"></div>
+                  <div class="col-md-4 mb-3"><label class="form-label small fw-bold">Pada tanggal</label><input type="date" class="form-control" id="fmt_tglSppd"></div>
+                </div>
+              </div>
+              <h6 class="fw-bold text-primary border-bottom pb-2 mt-2 mb-3">Penandatangan <span class="fw-normal text-muted small">(diingat untuk cetakan berikutnya)</span></h6>
+              <div class="row">
+                <div class="col-md-5 mb-3" data-mode="semua"><label class="form-label small fw-bold">Kepala Badan: nama</label><input type="text" class="form-control" id="fmt_kabNama"></div>
+                <div class="col-md-3 mb-3" data-mode="semua"><label class="form-label small fw-bold">Pangkat</label><input type="text" class="form-control" id="fmt_kabPangkat"></div>
+                <div class="col-md-4 mb-3" data-mode="semua"><label class="form-label small fw-bold">NIP</label><input type="text" class="form-control" id="fmt_kabNip"></div>
+                <div class="col-md-5 mb-3" data-mode="sppd"><label class="form-label small fw-bold">Sekretaris Badan (PPK): nama</label><input type="text" class="form-control" id="fmt_sekNama"></div>
+                <div class="col-md-3 mb-3" data-mode="sppd"><label class="form-label small fw-bold">Pangkat</label><input type="text" class="form-control" id="fmt_sekPangkat"></div>
+                <div class="col-md-4 mb-3" data-mode="sppd"><label class="form-label small fw-bold">NIP</label><input type="text" class="form-control" id="fmt_sekNip"></div>
+              </div>
+              <button type="button" class="btn btn-primary mt-2 w-100 fw-bold" id="fmtCetak" onclick="cetakFormatSt()"><i class="bi bi-printer-fill me-2"></i>Cetak ST (A4)</button>
+            </form>
           </div></div>
         </div>
         
@@ -3163,19 +3218,13 @@ const KOTA_PER_UNOR = {
     'UPTD STS': ['Kepulauan Sangihe', 'Kepulauan Talaud', 'Kepulauan Sitaro']
 };
 
+// Kota pengajuan: satu kolom isian manual; kota sesuai unor pemohon terisi otomatis (bisa diubah) dan muncul sebagai saran
 function isiPilihanKota(unor) {
-    let sel = document.getElementById('ctk_kota_pilih');
-    let teks = document.getElementById('ctk_kota');
-    if (!sel || !teks) return;
-    let daftar = KOTA_PER_UNOR[String(unor || '').toUpperCase().trim()] || [];
-    sel.innerHTML = '<option value="">-- Pilih kota (sesuai unor pemohon) --</option>' +
-        daftar.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
-    if (daftar.length > 0) { sel.value = daftar[0]; teks.value = daftar[0]; }   // isi otomatis kota pertama
-}
-
-function pilihKotaPengajuan() {
-    let v = document.getElementById('ctk_kota_pilih').value;
-    if (v) document.getElementById('ctk_kota').value = v;
+    const teks = document.getElementById('ctk_kota'), saran = document.getElementById('daftarKotaCuti');
+    if (!teks || !saran) return;
+    const daftar = KOTA_PER_UNOR[String(unor || '').toUpperCase().trim()] || [];
+    saran.innerHTML = daftar.map(k => '<option value="' + k + '"></option>').join('');
+    if (daftar.length > 0) teks.value = daftar[0];
 }
 
 // ===== RIWAYAT UBAH DATA DI DETAIL PEGAWAI =====
@@ -3533,6 +3582,7 @@ function keluarAkun() {
               }
               document.head.appendChild(styleEl);
               siapkanFab();
+              window.unorSaya = rowData.unor || '';
               batasiMenuST(rowData.unor);
               
               // === SAKLAR PENDETEKSI SUPERADMIN (KHUSUS PEMETAAN & ABK) ===
@@ -3615,7 +3665,7 @@ function keluarAkun() {
               if (menuMagang) { menuMagang.style.display = (isAdminUser || isUser) ? "block" : "none"; }
 
               var menuCuti = document.getElementById("menuDaftarCutiContainer");
-              if (menuCuti) { menuCuti.style.display = isAdminUser ? "block" : "none"; }
+              if (menuCuti) { menuCuti.style.display = "block"; }
               
                     } else {
               if (autoLogin) {
@@ -3634,7 +3684,10 @@ function keluarAkun() {
           }
       } catch (e) {
           if (autoLogin) { tampilkanKartuLogin(); }
-          else { alert("Gagal menghubungi server keamanan."); }
+          else {
+              console.error('[LOGIN]', e);
+              alert("Gagal menghubungi server keamanan.\n\n[Info teknis: " + (e && e.message ? e.message : e) + "]");
+          }
       } finally {
           if(btnMasuk) { btnMasuk.innerText = "Masuk"; btnMasuk.disabled = false; }
       }
@@ -4681,6 +4734,8 @@ function gambarRegisterCuti() {
     let daftar = rawAsnData.filter(function (item) {
         return REGISTER_BERDASAR_TAHUN ? asnAktifPadaTahun(item, tahun, petaRiwayat) : aktifPeriode.has(String(item.nip).trim());
     });
+    // Pengguna biasa hanya melihat pegawai unornya sendiri
+    if (!isAdminUser) daftar = daftar.filter(function (item) { return window.unorSaya && nUnor(item.unor) === nUnor(window.unorSaya); });
     daftar.sort(function (a, b) {
         let ra = peringkat[String(a.jenis_eselon || '').trim().toLowerCase()] || 99;
         let rb = peringkat[String(b.jenis_eselon || '').trim().toLowerCase()] || 99;
@@ -9711,25 +9766,27 @@ function renderTerlihat() {
 }
 
 /* ---------- Navigasi menu (Cetak ST + pembatasan Surat Tugas per unit) ---------- */
-const CETAK_ST = 'cetak-st';
+const FORMAT_ST = 'format-st';
 function tandaiMenuAktif(id) {
     document.querySelectorAll('#menuTabs .nav-link, #menuTabs .sub-link').forEach(l => l.classList.remove('active'));
     const a = document.querySelector('#menuTabs a[onclick="showSection(\'' + id + '\')"]');
     if (a) a.classList.add('active');
     const c = document.getElementById('menuST');
-    if (c && (id.startsWith('st-') || id === CETAK_ST)) bootstrap.Collapse.getOrCreateInstance(c).show();
+    if (c && (id.startsWith('st-') || id === FORMAT_ST)) bootstrap.Collapse.getOrCreateInstance(c).show();
 }
 function showSection(id) {
     let s = String(id || '');
+    if (s === 'cetak-st') s = FORMAT_ST;   // sisa ingatan menu versi lama
     // Pengguna biasa hanya boleh membuka Surat Tugas unitnya sendiri
     if (!isAdminUser && window.stDiizinkan && s.startsWith('st-') && !window.stDiizinkan.includes(s)) s = window.stDiizinkan[0] || 'rekap';
-    const cetak = document.getElementById('parent-cetak-st');
-    if (s === CETAK_ST) {
+    const cetak = document.getElementById('parent-format-st');
+    if (s === FORMAT_ST) {
         window.activeStMenu = null;
         tampilMenu('hilangkanSemua');
         window.menuAktif = s;
         try { localStorage.setItem('lastMenuKepegsquad', s); } catch (e) {}
         if (cetak) cetak.style.display = 'block';
+        siapkanFormatSt();
         tandaiMenuAktif(s);
         return;
     }
@@ -10146,6 +10203,281 @@ document.addEventListener('mouseover', e => {
     if (sp) sp.title = sp.textContent;
 });
 
+/* ===================================================================
+   FORMAT ST: generator Surat Tugas dan SPPD (HVS A4)
+   =================================================================== */
+/*FMT-PURE-START*/
+const LOGO_KOP = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAN0AAADTCAMAAAAyEOZYAAABIFBMVEWeViYoYZlKl9hRZZsokOCkXlbazy+ILyOjGWP00tlrUFZkIingnZrKYy9Mql9mM0cPTW8WCRmHMBf1wbmJKhGHMRjejxkebsPcb0h3FwesoTPPX5zmrc3gOobHLXTzqGD1y2lXhbcwm15xNpI5gri9wjguUDhEbMO5hIqEKYL/AABhUDI/AACvdIEAAAAdkOQxl+dMpev+tghpt/EAel0TZLr+/v6INRd2Qj5zKRJdsO5wNi/SgGqyB1WrWBPzqBQth9KVRhPu4X22ZxLVhhOzElH1tqz8uCoCOkbllxP54uYDRE3HdxP/7ACoViXzfjTw2XB2wPPKeWkvd7JVsGABaFVPSmt7MRMqesgAV04Ohl5ZRFf2yE4smF5LZZJRVHTz4sbAAAAAYHRSTlP/////////9f////////////9c/yKh////DP////////////////////8B/wT/AP///////////f////////////7///////////////////////////////////////86lD1kAAAm0UlEQVR42u2dCXvayLKwBRI7GDuLx7GTTDLJnO1+3yDackS7DZIMZg8hJhhjbPj//+JWtRYkIQmZODkz89w+ZwIIIeulqmvprm6EP/7OTfg/uidrz0rq35dO1QhpPvt70r0wCG/q35HuZYtYzXj1t6NTyboNX/696F40iKepfye6jGZRlWw84dXfhe4/jlaqZzdD62nv5d+D7pkDVD6DZvxE7RR+njkRAK2qn50xW01/vOsTfpo5Uc/OfqlW5OrZWcI+pql/bbpMz3YCNyA4uQIN8M7Un6Sdws/RSgO1smI2OXl2tmj9FNcn/BStzJyd6TbczxTfD6RznFwzYWulgwfGxXm78eIvSKd6zYnZErZ2gvjWri/zV6PzODnZEdz+z9VO4QcLruEyJ9C6Xu380a7vh9C9cmvlrQuuMnA9R+08a/xQ8f0IupduJ5f0mJN5xWNcfnFpp/HXoHMLzq2V2Kbel7Lscn2tl39+umdNO8xiXicXRGcalx8XVz81nep4sQ0nh02RNvDcrk948WemexHo5Nx0v2wc4nF16ce4vielWzs55nZyrnZ3FnDwx7k+4UeYE2HTnFjtIRF0tArGhfV+gOt7OrpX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';
+const KEPALA_BADAN_DEFAULT = { nama: 'JUNE E. SILANGEN, SE, AK, MM', pangkat: 'PEMBINA UTAMA MUDA', nip: '19720612 200212 1 009' };
+const ANGKA_KATA = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh', 'sebelas'];
+function terbilang(n) {
+    n = Math.floor(+n) || 0;
+    if (n < 12) return ANGKA_KATA[n];
+    if (n < 20) return terbilang(n - 10) + ' belas';
+    if (n < 100) return terbilang(Math.floor(n / 10)) + ' puluh' + (n % 10 ? ' ' + terbilang(n % 10) : '');
+    if (n < 200) return 'seratus' + (n > 100 ? ' ' + terbilang(n - 100) : '');
+    if (n < 1000) return terbilang(Math.floor(n / 100)) + ' ratus' + (n % 100 ? ' ' + terbilang(n % 100) : '');
+    return String(n);
+}
+function hariInklusif(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000) + 1; }
+function rentangTanggal(a, b) {   // "5 s.d. 7 Agustus 2026" / "30 Juli s.d. 2 Agustus 2026"
+    if (!a) return '';
+    if (!b || a === b) return formatTanggalIndo(a);
+    const [ya, ma, da] = a.split('-').map(Number), [yb, mb, db] = b.split('-').map(Number);
+    if (ya === yb && ma === mb) return da + ' s.d. ' + db + ' ' + NAMA_BULAN[ma - 1] + ' ' + ya;
+    if (ya === yb) return da + ' ' + NAMA_BULAN[ma - 1] + ' s.d. ' + db + ' ' + NAMA_BULAN[mb - 1] + ' ' + ya;
+    return formatTanggalIndo(a) + ' s.d. ' + formatTanggalIndo(b);
+}
+function golTampil(g) {   // III/B -> III/b
+    const m = String(g || '').trim().match(/^([IV]+)\/([A-Ea-e])$/);
+    return m ? m[1] + '/' + m[2].toLowerCase() : String(g || '').trim();
+}
+const teksHtml = t => escHtml(t == null ? '' : t).replace(/\n/g, '<br>');
+const tglPanjang = iso => iso ? formatTanggalIndo(iso) : '';
+const spasi = n => '&nbsp;'.repeat(n);
+
+function htmlKop() {
+    return '<div class="kop"><img class="logo" src="' + LOGO_KOP + '"><div class="kop-teks">' +
+        '<div class="k1">PEMERINTAH PROVINSI SULAWESI UTARA</div><div class="k2">BADAN PENDAPATAN DAERAH</div>' +
+        '<div class="k3">JALAN 17 AGUSTUS NOMOR 67 TELEPON 852861, 862815 FAX 850164</div><div class="k3">MANADO 95117</div></div></div><div class="garis"></div>';
+}
+function htmlSt(d) {
+    const kp = d.unor === 'Bapenda (KP)';
+    const dasar = kp ? 'Sub Kegiatan ' + teksHtml(d.subkeg)
+        : 'Surat Kepala ' + teksHtml(d.label) + ' Badan Pendapatan Daerah Provinsi Sulawesi Utara Nomor: ' + teksHtml(d.nomorK) + ' tanggal ' + tglPanjang(d.tglK) + ' Perihal Permohonan Penerbitan Surat Tugas';
+    const orang = d.anggota.map((a, i) => {
+        const pg = [a.pangkat, a.gol].filter(Boolean).join(', ');
+        const b = (lbl, v, no, kep) => '<tr><td>' + (kep || '') + '</td><td>' + (no || '') + '</td><td>' + lbl + '</td><td>:</td><td>' + teksHtml(v) + '</td></tr>';
+        return '<tbody>' + b('N a m a', a.nama, (i + 1) + '.', i === 0 ? 'Kepada' : '') + b('Pangkat, Gol. Ruang', pg) + b('NIP', a.nip) + b('Jabatan', a.jabatan) + '</tbody>';
+    }).join('');
+    const lamaTeks = d.lama + ' (' + terbilang(d.lama) + ') hari';
+    return '<div class="hal st">' + htmlKop() +
+        '<div class="jdl">SURAT TUGAS</div><div class="nmr">NOMOR: 094/' + (d.nomor ? ' ' + teksHtml(d.nomor) + ' ' : spasi(9)) + '- BAPENDA</div>' +
+        '<table class="t dasar"><tr><td style="width:1.76cm">Dasar :</td><td>' + dasar + '</td></tr></table>' +
+        '<div class="memerintahkan">MEMERINTAHKAN</div>' +
+        '<table class="t kepada"><colgroup><col style="width:2cm"><col style="width:.75cm"><col style="width:4.3cm"><col style="width:.5cm"><col></colgroup>' + orang + '</table>' +
+        '<table class="t untuk"><colgroup><col style="width:1.75cm"><col style="width:.5cm"><col style="width:.75cm"><col></colgroup>' +
+        '<tr><td>Untuk</td><td>:</td><td>1.</td><td>' + teksHtml(d.maksud) + '</td></tr>' +
+        '<tr><td></td><td></td><td>2.</td><td>Kegiatan dilaksanakan selama ' + d.lama + ' (' + terbilang(d.lama) + ') hari, tanggal ' + teksHtml(d.tglTeks) + ' bertempat di ' + teksHtml(d.kota) + '</td></tr>' +
+        '<tr><td></td><td></td><td>3.</td><td>Pembiayaan kegiatan dibebankan pada DPA ' + teksHtml(d.label) + ' T.A. ' + teksHtml(d.ta) + '</td></tr>' +
+        '<tr><td></td><td></td><td>4.</td><td>Hasil pelaksanaan dilaporkan kepada Kepala Badan Pendapatan Daerah Provinsi Sulawesi Utara</td></tr></table>' +
+        '<table class="ttd"><tr><td>Manado,' + spasi(6) + teksHtml(d.blnPeng) + ' ' + teksHtml(d.thnPeng) + '</td></tr>' +
+        '<tr><td>KEPALA BADAN PENDAPATAN DAERAH<br>PROVINSI SULAWESI UTARA</td></tr><tr><td style="height:2.3cm"></td></tr>' +
+        '<tr><td><b><u>' + teksHtml(d.kab.nama) + '</u></b></td></tr><tr><td>' + teksHtml(d.kab.pangkat) + '<br>NIP. ' + teksHtml(d.kab.nip) + '</td></tr></table></div>';
+}
+function htmlSppd(d, a, nomorTeks, lembar) {
+    const pg = [a.pangkat, a.gol].filter(Boolean).join(', ');
+    const lamaTeks = d.lama + ' (' + terbilang(d.lama) + ') hari';
+    const sub = (no, baris) => baris.map((s, i) => '<tr>' + (i === 0 ? '<td class="c" rowspan="' + baris.length + '">' + no + '</td>' : '') +
+        '<td class="c">' + s[0] + '</td><td>' + s[1] + '</td><td class="c">' + s[0] + '</td><td>' + s[2] + '</td></tr>').join('');
+    const satu = (no, l, v) => '<tr><td class="c">' + no + '</td><td colspan="2">' + l + '</td><td colspan="2">' + v + '</td></tr>';
+    const ttdKab = '<b>' + teksHtml(d.kab.nama) + '</b><br>' + teksHtml(d.kab.pangkat) + '<br>NIP. ' + teksHtml(d.kab.nip);
+    const depan = '<div class="hal sppd">' + htmlKop() +
+        '<table class="lembar"><tr><td>Lembar ke</td><td>:</td><td>' + teksHtml(lembar) + '</td></tr><tr><td>Kode Nomor</td><td>:</td><td>' + nomorTeks + '</td></tr></table>' +
+        '<div class="jdl2">SURAT PELAKSANAAN PERJALANAN DINAS (S.P.P.D)</div>' +
+        '<table class="g depan"><colgroup><col style="width:.8cm"><col style="width:.7cm"><col style="width:7cm"><col style="width:.7cm"><col></colgroup>' +
+        satu('1.', 'PENGGUNA ANGGARAN / KUASA PENGGUNA ANGGARAN', 'KEPALA BADAN PENDAPATAN DAERAH') +
+        satu('2.', 'NAMA / NIP PELAKSANA SPPD', teksHtml(a.nama) + '<br>NIP. ' + teksHtml(a.nip)) +
+        sub('3.', [['a.', 'PANGKAT DAN GOLONGAN', teksHtml(pg)], ['b.', 'JABATAN / INSTANSI', teksHtml(a.jabatan) + ' / ' + teksHtml(d.instansi)], ['c.', 'TINGKAT BIAYA PERJALANAN DINAS', teksHtml(d.tingkat)]]) +
+        satu('4.', 'MAKSUD PERJALANAN DINAS', teksHtml(d.maksud)) +
+        satu('5.', 'MODA TRANSPORTASI', teksHtml(d.moda)) +
+        sub('6.', [['a.', 'TEMPAT BERANGKAT', teksHtml(d.berangkat)], ['b.', 'TEMPAT TUJUAN', teksHtml(d.kota)]]) +
+        sub('7.', [['a.', 'LAMANYA PERJALANAN DINAS', lamaTeks], ['b.', 'TANGGAL BERANGKAT', tglPanjang(d.mulai)], ['c.', 'TANGGAL HARUS KEMBALI / TIBA DI TEMPAT BARU *)', tglPanjang(d.selesai)]]) +
+        '<tr><td class="c" rowspan="4">8.</td><td colspan="2">Pengikut:' + spasi(18) + 'Nama:</td><td colspan="2">TANGGAL LAHIR' + spasi(6) + 'KETERANGAN</td></tr>' +
+        [1, 2, 3].map(n => '<tr><td class="c">' + n + '.</td><td></td><td colspan="2">……………………' + spasi(6) + '…………………</td></tr>').join('') +
+        '<tr><td class="c" rowspan="5">9.</td><td colspan="2">Pembebanan Anggaran :</td><td colspan="2"></td></tr>' +
+        [['a.', 'SKPD / UPTD', teksHtml(d.label) + ' TA. ' + teksHtml(d.ta)], ['b.', 'NOMOR DPA/DPPA', teksHtml(d.nodpa)], ['c.', 'NAMA KEGIATAN', teksHtml(d.kegiatan)], ['d.', 'KODE REKENING', teksHtml(d.rekening)]]
+            .map(s => '<tr><td class="c">' + s[0] + '</td><td>' + s[1] + '</td><td class="c">' + s[0] + '</td><td>' + s[2] + '</td></tr>').join('') +
+        '</table>' +
+        '<table class="ttd2"><tr><td>DIKELUARKAN DI</td><td>:</td><td>' + teksHtml(d.kotaSppd) + '</td></tr><tr><td>PADA TANGGAL</td><td>:</td><td>' + tglPanjang(d.tglSppd) + '</td></tr>' +
+        '<tr><td colspan="3" class="tengah"><br>a.n. GUBERNUR SULAWESI UTARA<br>KEPALA BADAN PENDAPATAN DAERAH<br>PROVINSI SULAWESI UTARA<div style="height:1.5cm"></div>' + ttdKab + '</td></tr></table></div>';
+
+    const tiba = '<td>Tiba di:<br>Pada Tanggal:<div style="height:.9cm"></div>(………………………………………………………..)</td><td>Berangkat dari:<br>Ke:<br>Pada Tanggal:<div style="height:.7cm"></div>(………………………………………………………..)</td>';
+    const belakang = '<div class="hal sppd belakang"><table class="g bk"><colgroup><col style="width:1cm"><col style="width:8.2cm"><col></colgroup>' +
+        '<tr><td class="c">I.</td><td></td><td>Berangkat dari: ' + teksHtml(d.berangkat) + '<br>(Tempat Kedudukan)<br>Pada Tanggal: ' + tglPanjang(d.mulai) + '<br>Ke:' +
+        '<div class="tengah" style="margin-top:.3cm">KEPALA BADAN PENDAPATAN DAERAH<br>PROVINSI SULAWESI UTARA<div style="height:1.3cm"></div>' + ttdKab + '</div></td></tr>' +
+        ['II.', 'III.', 'IV.', 'V.'].map(r => '<tr><td class="c">' + r + '</td>' + tiba + '</tr>').join('') +
+        '<tr><td class="c">VI.</td><td>Tiba kembali di: ' + teksHtml(d.berangkat) + '<br>(Tempat kedudukan)<br>Pada Tanggal: ' + tglPanjang(d.selesai) +
+        '<div class="tengah" style="margin-top:.3cm">KEPALA BADAN PENDAPATAN DAERAH<br>PROVINSI SULAWESI UTARA<div style="height:1.1cm"></div>' + ttdKab + '</div></td>' +
+        '<td>Telah diperiksa dengan ketentuan bahwa perjalanan tersebut diatas benar dilakukan atas perintahnya dan semata-mata untuk perjalanan jabatan dalam waktu sesingkat-singkatnya.' +
+        '<div class="tengah" style="margin-top:.3cm">SEKRETARIS BADAN<br>SELAKU<br>PPK,<div style="height:1.1cm"></div><b>' + teksHtml(d.sek.nama) + '</b><br>' + teksHtml(d.sek.pangkat) + '<br>NIP. ' + teksHtml(d.sek.nip) + '</div></td></tr>' +
+        '<tr><td class="c">VII.</td><td colspan="2" style="height:1.2cm">CATATAN LAIN:</td></tr>' +
+        '<tr><td colspan="3"><b>PERHATIAN:</b><br>Pejabat yang berwenang menerbitkan SPPD, pegawai yang melakukan perjalanan dinas, para pejabat yang mengesahkan tanggal berangkat / tiba serta Bendaharawan bertanggung jawab berdasarkan peraturan – peraturan Keuangan Negara apabila Negara menderita rugi akibat kesalahan, kelalaian, dan kealpaannya.</td></tr></table></div>';
+    return depan + belakang;
+}
+function dokumenCetak(isi, judul) {
+    return '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + teksHtml(judul) + '</title><style>' +
+        '@page st{size:A4;margin:5mm 20mm 20mm 20mm}@page sppd{size:A4;margin:12.7mm}' +
+        'body{font-family:Arial,Helvetica,sans-serif;color:#000;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+        '.hal{break-after:page}.hal:last-child{break-after:auto}.st{page:st;font-size:12pt;line-height:1.15}.sppd{page:sppd;font-size:11pt;line-height:1.15}' +
+        '.kop{position:relative;height:2.9cm}.logo{position:absolute;left:.1cm;top:.15cm;width:2.6cm}.kop-teks{margin-left:3cm;text-align:center;padding-top:.15cm}' +
+        '.k1{font-size:14pt}.k2{font-size:18pt;font-weight:bold}.k3{font-size:11pt}.garis{border-top:3pt solid #000;border-bottom:1pt solid #000;height:1.5pt;margin:1mm 0 4mm}' +
+        '.jdl{text-align:center;font-weight:bold;text-decoration:underline;margin-top:3pt}.nmr{text-align:center;margin-bottom:8pt}' +
+        '.t{width:16.8cm;margin-left:.25cm;border-collapse:collapse;table-layout:fixed}.t td{vertical-align:top;padding:0}.t tbody+tbody tr:first-child td{padding-top:5pt}' +
+        '.dasar{margin-bottom:8pt}.memerintahkan{text-align:center;font-weight:bold;letter-spacing:1pt;margin:8pt 0}.kepada{margin-bottom:6pt}.untuk td{padding-bottom:3pt}' +
+        '.ttd{margin:14pt 0 0 8.7cm;width:8.2cm;border-collapse:collapse;break-inside:avoid}.ttd td{padding:0}' +
+        '.lembar{margin-left:10.8cm;border-collapse:collapse}.lembar td{padding:0 3pt 0 0}.jdl2{text-align:center;font-weight:bold;text-decoration:underline;margin:6pt 0}' +
+        '.g{width:18.4cm;border-collapse:collapse;table-layout:fixed}.g td{border:.75pt solid #000;padding:1.5pt 4pt;vertical-align:top}.g td.c{text-align:center}' +
+        '.ttd2{margin:6pt 0 0 10.8cm;width:7.6cm;border-collapse:collapse;break-inside:avoid}.ttd2 td{padding:0 4pt 0 0;vertical-align:top}.tengah{text-align:center}' +
+        '.belakang{font-size:10pt;line-height:1.2}.bk{margin-top:0}.bk td{padding:3pt 5pt}' +
+        '</style></head><body>' + isi + '</body></html>';
+}
+/*FMT-PURE-END*/
+
+/* ---------- Formulir Format ST ---------- */
+let modeFormat = 'st', formatStSiap = false;
+const FMT = id => document.getElementById(id);
+const fmtVal = id => { const e = FMT(id); return e ? String(e.value || '').trim() : ''; };
+const KUNCI_PEJABAT = 'karineFormatStPejabat';
+const FIELD_MANUAL = ['fmt_lama', 'fmt_tglteks', 'fmt_label', 'fmt_nomor', 'fmt_ta', 'fmt_nosppd'];
+
+function setModeFormat(m) {
+    modeFormat = m;
+    FMT('fmtBtnST').className = 'btn ' + (m === 'st' ? 'btn-primary' : 'btn-outline-primary');
+    FMT('fmtBtnSPPD').className = 'btn ' + (m === 'sppd' ? 'btn-primary' : 'btn-outline-primary');
+    segarkanFormatTampil();
+}
+function segarkanFormatTampil() {
+    const kp = fmtVal('fmt_unor') === 'Bapenda (KP)';
+    document.querySelectorAll('#formFormatSt [data-mode]').forEach(el => {
+        const modeCocok = el.dataset.mode === 'semua' || el.dataset.mode === modeFormat;
+        const tipeCocok = !el.dataset.tipe || el.dataset.tipe === (kp ? 'kp' : 'uptd');
+        el.style.display = (modeCocok && tipeCocok) ? '' : 'none';
+    });
+    FMT('fmtJudul').textContent = modeFormat === 'st' ? 'Isian Surat Tugas' : 'Isian SPPD (bolak-balik, tiap anggota satu SPPD)';
+    FMT('fmtCetak').innerHTML = '<i class="bi bi-printer-fill me-2"></i>' + (modeFormat === 'st' ? 'Cetak ST (A4)' : 'Cetak SPPD (A4, cetak dua sisi)');
+    document.querySelectorAll('#fmtAnggota .fa-sppd-wadah').forEach(e => { e.style.display = modeFormat === 'sppd' ? '' : 'none'; });
+}
+function tambahAnggotaFormat(a) {
+    a = a || {};
+    const d = document.createElement('div');
+    d.className = 'fa-baris border rounded p-2 mb-2 bg-white';
+    d.innerHTML = '<div class="row g-2">' +
+        '<div class="col-md-5"><input class="form-control form-control-sm fa-nama" list="fmtListNama" placeholder="Nama (ketik atau pilih)"></div>' +
+        '<div class="col-md-4"><input class="form-control form-control-sm fa-pangkat" placeholder="Pangkat"></div>' +
+        '<div class="col-md-3"><input class="form-control form-control-sm fa-gol" placeholder="Gol. Ruang"></div>' +
+        '<div class="col-md-4"><input class="form-control form-control-sm fa-nip" placeholder="NIP"></div>' +
+        '<div class="col-md-5"><input class="form-control form-control-sm fa-jab" placeholder="Jabatan"></div>' +
+        '<div class="col-md-3 d-flex align-items-center"><span class="fa-sppd-wadah form-check mb-0"><input class="form-check-input fa-sppd" type="checkbox" checked> <label class="form-check-label small">SPPD</label></span>' +
+        '<button type="button" class="btn btn-sm btn-outline-danger ms-auto" title="Hapus anggota" onclick="this.closest(\'.fa-baris\').remove()"><i class="bi bi-x-lg"></i></button></div></div>';
+    FMT('fmtAnggota').appendChild(d);
+    [['.fa-nama', 'nama'], ['.fa-pangkat', 'pangkat'], ['.fa-gol', 'gol'], ['.fa-nip', 'nip'], ['.fa-jab', 'jabatan']].forEach(([s, k]) => { d.querySelector(s).value = a[k] || ''; });
+    d.querySelector('.fa-sppd-wadah').style.display = modeFormat === 'sppd' ? '' : 'none';
+}
+function isiAnggotaDariAsn(baris) {
+    const inp = baris.querySelector('.fa-nama'), nm = inp.value.trim().toLowerCase();
+    const r = nm && globalAsnData.find(x => String(x[1] || '').trim().toLowerCase() === nm);
+    if (!r) return;
+    inp.value = formatNamaASN(r[1]);
+    baris.querySelector('.fa-pangkat').value = String(r[15] || '').toUpperCase() === 'PNS' ? pangkatDariGolongan(r[9], r[15]).replace(/^-$/, '') : '';
+    baris.querySelector('.fa-gol').value = golTampil(r[9]);
+    baris.querySelector('.fa-nip').value = r[0] || '';
+    baris.querySelector('.fa-jab').value = rapikanJabatanAsn(r[17]) === '-' ? '' : rapikanJabatanAsn(r[17]);
+}
+function setOtomatis(id, nilai) { const e = FMT(id); if (e && !e.dataset.manual) e.value = nilai; }
+function onUnitFormat() {
+    const u = fmtVal('fmt_unor');
+    setOtomatis('fmt_label', u === 'Bapenda (KP)' ? 'Badan Pendapatan Daerah Provinsi Sulawesi Utara' : u.replace(/^UPTD /, 'UPTD PPD '));
+    onTanggalFormat();
+}
+function onTanggalFormat() {
+    const m = fmtVal('fmt_mulai'), s = fmtVal('fmt_selesai'), u = fmtVal('fmt_unor');
+    if (m && tahunWajar(m)) setOtomatis('fmt_ta', m.substring(0, 4));
+    if (m && s && tahunWajar(m) && tahunWajar(s) && s >= m) { setOtomatis('fmt_lama', hariInklusif(m, s)); setOtomatis('fmt_tglteks', rentangTanggal(m, s)); }
+    else if (m && tahunWajar(m) && !s) setOtomatis('fmt_tglteks', rentangTanggal(m, m));
+    const th = thSt(m) || new Date().getFullYear();
+    if (u) setOtomatis('fmt_nomor', nomorStBerikutnya(u, th));
+}
+function siapkanFormatSt() {
+    const dl = FMT('fmtListNama');   // daftar nama pegawai yang masih aktif (disegarkan tiap menu dibuka)
+    const nama = new Set();
+    globalAsnData.forEach(r => { if (r[1] && STATUS_KELUAR.indexOf(String(r[18] || '').toUpperCase().trim()) < 0) nama.add(String(r[1]).trim()); });
+    dl.innerHTML = [...nama].sort().map(n => '<option value="' + escHtml(n) + '"></option>').join('');
+    if (formatStSiap) return;
+    formatStSiap = true;
+
+    FMT('fmt_unor').innerHTML = '<option value="">-- Pilih unit --</option>' + IMP_UNOR.map(u => '<option value="' + u + '">' + u + '</option>').join('');
+    FMT('fmt_blnPeng').innerHTML = NAMA_BULAN.map(b => '<option>' + b + '</option>').join('');
+    ['fmt_mulai', 'fmt_selesai', 'fmt_tglK', 'fmt_tglSppd'].forEach(id => window.pasangDatepicker && window.pasangDatepicker(FMT(id)));
+
+    const hari = new Date();
+    FMT('fmt_blnPeng').value = NAMA_BULAN[hari.getMonth()];
+    FMT('fmt_thnPeng').value = hari.getFullYear();
+    FMT('fmt_ta').value = hari.getFullYear();
+    FMT('fmt_berangkat').value = 'Manado';
+    FMT('fmt_kotaSppd').value = 'Manado';
+    FMT('fmt_instansi').value = 'Badan Pendapatan Daerah Provinsi Sulawesi Utara';
+    FMT('fmt_tglSppd').value = kunciTanggal(hari);
+    FMT('fmt_nosppd').value = getNextSppdNumber();
+    let p = {}; try { p = JSON.parse(localStorage.getItem(KUNCI_PEJABAT) || '{}'); } catch (e) {}
+    const kab = Object.assign({}, KEPALA_BADAN_DEFAULT, p.kab || {}), sek = p.sek || {};
+    FMT('fmt_kabNama').value = kab.nama; FMT('fmt_kabPangkat').value = kab.pangkat; FMT('fmt_kabNip').value = kab.nip;
+    FMT('fmt_sekNama').value = sek.nama || ''; FMT('fmt_sekPangkat').value = sek.pangkat || ''; FMT('fmt_sekNip').value = sek.nip || '';
+
+    const sendiri = impNormUnor(window.unorSaya);
+    if (!isAdminUser) { FMT('fmt_unor').value = sendiri || ''; FMT('fmt_unor').disabled = true; }
+    else if (sendiri) FMT('fmt_unor').value = sendiri;
+    tambahAnggotaFormat();
+    onUnitFormat();
+    setModeFormat('st');
+
+    const form = FMT('formFormatSt');
+    form.addEventListener('input', e => {
+        if (FIELD_MANUAL.includes(e.target.id)) e.target.dataset.manual = '1';
+        if (e.target.classList.contains('fa-nama')) isiAnggotaDariAsn(e.target.closest('.fa-baris'));
+    });
+    form.addEventListener('change', e => {
+        const el = e.target;
+        if (el.id === 'fmt_unor') { onUnitFormat(); segarkanFormatTampil(); }
+        else if (el.id === 'fmt_mulai' || el.id === 'fmt_selesai') onTanggalFormat();
+        else if (el.classList.contains('fa-nama')) isiAnggotaDariAsn(el.closest('.fa-baris'));
+    });
+}
+function ambilDataFormat() {
+    const v = fmtVal, ang = [...document.querySelectorAll('#fmtAnggota .fa-baris')].map(b => ({
+        nama: b.querySelector('.fa-nama').value.trim(), pangkat: b.querySelector('.fa-pangkat').value.trim(), gol: b.querySelector('.fa-gol').value.trim(),
+        nip: b.querySelector('.fa-nip').value.trim(), jabatan: b.querySelector('.fa-jab').value.trim(), sppd: b.querySelector('.fa-sppd').checked
+    })).filter(a => a.nama);
+    return {
+        unor: v('fmt_unor'), label: v('fmt_label'), anggota: ang, maksud: FMT('fmt_maksud').value.trim(),
+        mulai: v('fmt_mulai'), selesai: v('fmt_selesai'), lama: parseInt(v('fmt_lama'), 10) || 0, tglTeks: v('fmt_tglteks'), kota: v('fmt_kota'), ta: v('fmt_ta'),
+        nomor: v('fmt_nomor'), subkeg: v('fmt_subkeg'), nomorK: v('fmt_nomorK'), tglK: v('fmt_tglK'), blnPeng: v('fmt_blnPeng'), thnPeng: v('fmt_thnPeng'),
+        kab: { nama: v('fmt_kabNama'), pangkat: v('fmt_kabPangkat'), nip: v('fmt_kabNip') }, sek: { nama: v('fmt_sekNama'), pangkat: v('fmt_sekPangkat'), nip: v('fmt_sekNip') },
+        nosppd: parseInt(v('fmt_nosppd'), 10), lembar: v('fmt_lembar'), instansi: v('fmt_instansi'), tingkat: v('fmt_tingkat'), moda: v('fmt_moda'),
+        berangkat: v('fmt_berangkat'), nodpa: v('fmt_nodpa'), kegiatan: v('fmt_kegiatan'), rekening: v('fmt_rekening'), kotaSppd: v('fmt_kotaSppd'), tglSppd: v('fmt_tglSppd')
+    };
+}
+function validasiFormat(d) {
+    if (!d.unor) return 'Pilih Unit Organisasi terlebih dahulu.';
+    if (!d.anggota.length) return 'Isi minimal 1 anggota.';
+    if (modeFormat === 'sppd' && !d.anggota.some(a => a.sppd)) return 'Centang minimal 1 anggota yang dicetak SPPD-nya.';
+    if (!d.maksud) return 'Isi Maksud dan Tujuan.';
+    if (!d.mulai || !d.selesai) return 'Isi tanggal mulai dan tanggal selesai.';
+    if (d.selesai < d.mulai) return 'Tanggal selesai lebih awal dari tanggal mulai.';
+    if (!d.kota) return 'Isi Kota/Kabupaten tujuan.';
+    if (d.lama < 1) return 'Isi lamanya kegiatan (hari).';
+    return '';
+}
+function cetakFormatSt() {
+    const d = ambilDataFormat(), salah = validasiFormat(d);
+    if (salah) { alert(salah); return; }
+    try { localStorage.setItem(KUNCI_PEJABAT, JSON.stringify({ kab: d.kab, sek: d.sek })); } catch (e) {}   // diingat untuk cetakan berikutnya
+    let isi, judul;
+    if (modeFormat === 'st') { isi = htmlSt(d); judul = 'Surat Tugas'; }
+    else {
+        const lembar = d.lembar === 'SEMUA' ? ['I', 'II', 'III', 'IV'] : [d.lembar];
+        isi = d.anggota.filter(a => a.sppd).map((a, i) => {
+            const no = isNaN(d.nosppd) ? spasi(9) : (d.nosppd + i);
+            return lembar.map(l => htmlSppd(d, a, '090/' + no + ' - BAPENDA', l)).join('');   // tiap SPPD = halaman depan + belakang berurutan
+        }).join('');
+        judul = 'SPPD';
+    }
+    const w = window.open('', '_blank');
+    if (!w) { alert('Jendela cetak diblokir browser. Izinkan pop-up untuk website ini lalu coba lagi.'); return; }
+    w.document.write(dokumenCetak(isi, judul)); w.document.close();
+    setTimeout(() => { w.focus(); w.print(); }, 700);
+}
+
 const KOLOM_ASN = { nama_lengkap: 1, tempat_lahir: 2, tanggal_lahir: 3, jenis_kelamin: 5, agama: 6, jenjang_pendidikan: 7, pendidikan: 8, pangkat: 9, unor: 13, jenis_pegawai: 15, jenis_eselon: 16, jabatan: 17, status_pegawai: 18 };   // indeks kolom di globalAsnData
 
   </script>
@@ -10192,6 +10524,5 @@ const KOLOM_ASN = { nama_lengkap: 1, tempat_lahir: 2, tanggal_lahir: 3, jenis_ke
       </div>
       <!-- MESIN EXCELJS MUTAKHIR (POSISI ANTI-GAGAL) -->
 <script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<a href="https://spjbapendasulut.vercel.app" style="position:fixed;left:16px;bottom:16px;z-index:20;padding:10px 16px;border-radius:999px;background:linear-gradient(135deg,#f7cac9,#92a8d1);color:#2a3350;font:600 14px system-ui;text-decoration:none;box-shadow:0 6px 20px rgba(74,101,151,.3)">Beralih ke web SPJ</a>
 </body>
 </html>
